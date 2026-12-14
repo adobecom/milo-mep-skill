@@ -1,0 +1,6 @@
+rules:
+    - suppress: true
+      match:
+        or:
+          - path: "skills/milo-mep-assets/*"
+          - path: "tests/*"
