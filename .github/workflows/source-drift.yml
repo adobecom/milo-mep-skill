@@ -19,7 +19,7 @@ jobs:
       - name: Compare bundled snapshot with adobecom/milo main
         run: |
           set +e
-          python3 skills/milo-mep/scripts/check-source-drift.py --ignore-incidental | tee drift.txt
+          python3 skills/milo-mep/scripts/check-source-drift.py --ignore-incidental 2>&1 | tee drift.txt
           status=${PIPESTATUS[0]}
           {
             echo '## Milo source drift'

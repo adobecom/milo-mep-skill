@@ -3,6 +3,22 @@
 Notable changes to the skill. Newest first. (Maintainer aid; not read at
 runtime.)
 
+## 2026-12-15
+
+**Skill release 1.1.14 — current Milo source refresh (unreleased candidate)**
+- Refreshed the snapshot to `4f41d5b8099e78b00143972b70bd34d7d6e1cda4`.
+  Removed the three deleted legacy preview files and bundled current drawer
+  and highlight sources/styles. Corrected preview authentication, highlight
+  parameters/badges, MMM ownership, and removed `mepnext=off` fallback guidance.
+- Recorded reviewed sanitization, URL-normalization, C2 viewport inheritance,
+  commerce, and analytics changes in `source-notes.md`.
+- Drift checks report upstream deletions as review-required drift and continue;
+  both personalization and current MEP feature files require review. Fetch errors
+  also appear in the Actions summary. Snapshot/check fetches use a resolved SHA
+  so the recorded revision matches the compared/downloaded files.
+- Offline regressions cover deletion/error handling and snapshot pinning.
+  No live-browser or fresh-conversation behavioral certification is claimed.
+
 ## 2026-11-13
 
 **Skill release 1.1.13 — C2 Gnav card selectors (unreleased candidate)**

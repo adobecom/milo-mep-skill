@@ -1,12 +1,11 @@
 # The MEP Button (Preview Panel)
 
 The MEP button is MEP's on-page debug/preview tool. The current MEP Next panel
-is the default; source is `assets/source/mep-next.js`, with URL assembly in
+is the only in-page panel; source is `assets/source/mep-overlay.js`, with URL assembly in
 `mep-overlay-logic.js` and country/IP spoofing in `spoof-country-ip.js`.
-`preview.js` (+ `preview.css`) remains the legacy panel selected by
-`?mepnext=off`. The detailed legacy implementation notes below remain useful
-because the controls and URL behavior overlap; use the current source when
-confirming UI differences.
+The legacy preview panel was removed upstream; `?mepnext=off` no longer
+selects it. Drawer styling is in `mep-overlay.css`; highlighting uses
+`mep-overlay-highlight.js` and `mep-overlay-highlight.css`.
 
 ## When it appears
 
@@ -16,8 +15,11 @@ of:
 - the URL has a **`?mep`** param (even empty `?mep`), or
 - `mepButton` is explicitly set.
 
-So: it shows automatically off-prod when Target or Personalization is enabled,
-and you force it on **any** environment (incl. prod) by appending **`?mep`**.
+These conditions enable preview mode; the current floating button and drawer
+also require authentication through Milo's Sidekick-auth integration. Both
+remain hidden until authentication succeeds, and hide again on auth loss.
+Appending **`?mep`** enables preview mode on **any** environment (incl. prod),
+but does not bypass authentication.
 Hide it with **`mepButton=off`** (preview overrides still apply).
 
 ## Anatomy
@@ -26,27 +28,17 @@ The current MEP Next UI is a floating button (`.mep-fab`) that opens the
 `#mep-drawer`, with **Actions** and **Summary** tabs. Actions include highlight
 toggles, preview-link/manifest-parameter/manifest-manager controls, country
 spoofing, and loading a manifest. Its Summary shows page consent, Lingo, M@S,
-and CaaS information. Most action controls require authentication.
+and CaaS information. The UI requires authentication.
 
-The legacy panel renders as a **popover pill** — "`N Manifest(s) found`" —
-pinned bottom-left. Clicking it toggles `.mep-preview-overlay`. The legacy
-panel is built from `parseMepConfig()`, which reads `config.mep` and the page:
-
-**Legacy page-level info** (`parseMepConfig().page`):
-- `target` — value of the `target` metadata (`on`/`postlcp`/`off`).
-- `personalization` — `on` if `personalization` metadata is present, else `off`.
-- `geo` (locale prefix, blank for `en-us`), `locale` (ietf), `region`.
-- `highlight` — whether highlight mode is active.
-
-**Legacy per-manifest list** (`getManifestListDomAndParameter()`), each row shows:
+**Per-manifest cards** (`getManifestList()` in `mep-overlay-logic.js`), show:
 - Ordinal + filename, linked to the manifest to **open/edit** it.
 - Target activity name (if any).
 - **Selected experience** — the variant chosen on load, shown as the pre-selected
-  dropdown option (bolded active variant), or "default (control)" if none matched.
+  dropdown option, or "default (control)" if none matched.
 - `source` (pzn / pzn-roc / promo / target / mep param), `Consent req`
   (`consentType`), and `Allowed User Countries` (`countryRestriction`) when set.
-- For promos: `Active?` (active/inactive) and the `On`/`Off` event window, with an
-  **`?instant=<iso>`** link to simulate that moment in time.
+- For promos: Active/Inactive/Complete status and a schedule timeline when
+  both bounds are present, with an **`?instant=<iso>`** link at the start date.
 - `Last Seen` (from the MMM data API) when available.
 - An **experience `<select>` dropdown**: `None (Don't add manifest)` /
   `Default (control)` / each variant name.
@@ -85,8 +77,9 @@ button (`.mep-footer a.con-button`) when controls change:
 2. Joins them with `---` and sets **`?mep=<manifestPath>--<variant>---<path2>--<variant2>…`**
    on a copy of the page URL.
 3. Folds the toggles into query params (and mirrors highlight flags onto
-   `document.body` datasets so the current page updates live). The **Manifest
-   Parameters** toggle removes the forced manifest list but keeps a bare `?mep`
+   `document.body` datasets through `toggleHighlight()` so the current page
+   updates live). The **Manifest Parameters** toggle removes the forced
+   manifest list but keeps a bare `?mep`
    in the preview URL, so the MEP button remains available without applying
    manifest parameters. Its choice persists in `sessionStorage` until the tab
    closes.
@@ -94,7 +87,7 @@ button (`.mep-footer a.con-button`) when controls change:
 | Checkbox | URL param | body dataset |
 |---|---|---|
 | Highlight changes | `mepHighlight=true` | `data-mep-highlight` |
-| Highlight fragments | `mepFragments=true` | `data-mep-fragments` |
+| Other Fragments | `otherHighlight=true` | `data-other-highlight` |
 | CaaS highlight | `mepCaasHighlight=true` | `data-mep-caas-highlight` |
 | MAS highlight | `mepMasHighlight=true` | `data-mep-mas-highlight` |
 | Turn off preview button | `mepButton=off` | — |
@@ -168,22 +161,22 @@ MEP tags every element it changes as it applies commands. `addIds` (in
 preview mode**
 (`if (!config.mep?.preview) manifestId = false`), so a plain prod page has
 nothing to highlight. Turning on highlight sets `body[data-mep-highlight='true']`,
-and `preview.css` scopes all its rules under that flag — so one attribute lights
+and `mep-overlay-highlight.css` scopes its MEP rules under that flag — so one attribute lights
 up (or clears) every tagged element at once, with **no re-render**, which is why
 it's instant.
 
-### Color coding & badges (from `preview.css`)
+### Color coding & badges (from `mep-overlay-highlight.css`)
 
 Each change type gets a distinct dashed outline color and a `::before` badge:
 
 | Attribute on the element | Outline color | Badge label | Meaning |
 |---|---|---|---|
-| `data-manifest-id` | teal `#17a2b8` | `data-manifest-display` (e.g. `1: /path`), prefixed `🔗 ` if it's a fragment | content changed/inserted/replaced by a manifest |
-| `data-code-manifest-id` | purple `#6626ef` | `code: <id>` | change applied by block code (`useBlockCode`) |
-| `data-removed-manifest-id` | red `#ef3726` | `removed: <id>` | content a manifest removed |
-| `data-mep-lingo-roc` | green `#28a745` | `🔗 mep-lingo: <val>` | localized (ROC) result |
-| `data-mep-lingo-fallback` | amber `#ffc107` | `🔗 fallback: <val>` | localization fell back to default |
-| `data-fragment-default` (via the separate `mepFragments` toggle) | gray `#6c757d` | `🔗 fragment: <display>` | default fragment location |
+| `data-manifest-id` | cyan `#0097a7` | `data-manifest-display` | content changed/inserted/replaced by a manifest |
+| `data-code-manifest-id` | purple | `MEP Code: <id>` | change applied by block code (`useBlockCode`) |
+| `data-removed-manifest-id` | red | `MEP Removed: <id>` | content a manifest removed |
+| `data-mep-lingo-roc` | green | `MEP Lingo: <val>` | localized (ROC) result |
+| `data-mep-lingo-fallback` | amber | `MEP Lingo Fallback: <val>` | localization fell back to default |
+| `data-fragment-default` (via the separate Other Fragments toggle) | blue-gray `#455a64` | `Other Fragment: <display>` | default fragment location |
 | `main[data-manifest-id]` | teal | `page: <id>` | whole-page `replacePage` |
 
 Notable behavior: **removed content is hidden normally but revealed while
@@ -193,7 +186,7 @@ highlight is on** (`body:not([data-mep-highlight='true']) [data-removed-manifest
 ### The sibling highlighters
 
 Several toggles reuse the same body-flag + CSS pattern, each with its own flag:
-`Highlight fragments` (`data-mep-fragments`), `CaaS highlight`
+`Other Fragments` (`data-other-highlight`), `CaaS highlight`
 (`data-mep-caas-highlight`), and `M@S highlight` (`data-mep-mas-highlight`). The
 CaaS and M@S ones additionally inject clickable **badges** via MutationObservers:
 - **CaaS** (`data-caas-block`) → "Edit in CaaS Configurator"; per-card a
@@ -214,7 +207,7 @@ across reloads.
 
 ## Shared with the MMM report
 
-`preview.js` also powers the **MMM** report (a table of pages and the manifests
+`mep-next.js` powers the **MMM** report (a table of pages and the manifests
 seen on them). It calls a data API (`API_URLS`: `get-pages`, `get-page`,
 `save-mep-call`, `get-report`); `saveToMmm()` records each preview visit, which
 is where the panel's **Last Seen** values and the MEP-Target inactivity data come
@@ -224,12 +217,12 @@ from.
 
 | param | effect |
 |---|---|
-| `?mep` | force the button/preview mode on; with no value, no manifest overrides are forced |
+| `?mep` | enable preview mode (UI still requires authentication); with no value, no manifest overrides are forced |
 | `?mep=off` | turn off the `?mep` experience overrides |
 | `?mep=<path>--<variant>---…` | force specific experiences per manifest |
 | `mepButton=off` | hide the button (overrides still apply) |
 | `mepHighlight=true` | outline changed elements |
-| `mepFragments=true` | highlight default fragment locations |
+| `otherHighlight=true` | highlight default fragment locations in the current drawer |
 | `mepCaasHighlight=true` | show CaaS edit badges |
 | `mepMasHighlight=true` | show M@S/commerce edit badges + market chips |
 | `akamaiLocale=<code>` | spoof Milo's detected country/market |

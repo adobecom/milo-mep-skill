@@ -10,6 +10,7 @@ adopt — then review reference facts, re-run the linter/evals, and repackage.
 Uses urllib (a shell curl-in-loop is unreliable in some sandboxes).
 """
 import urllib.request, json, os, sys, datetime
+from pathlib import Path
 
 BRANCH = "main"
 if "--branch" in sys.argv:
@@ -17,7 +18,6 @@ if "--branch" in sys.argv:
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)
-RAW = f"https://raw.githubusercontent.com/adobecom/milo/{BRANCH}/"
 API = f"https://api.github.com/repos/adobecom/milo/commits/{BRANCH}"
 
 def fetch(url):
@@ -26,16 +26,17 @@ def fetch(url):
         return r.read()
 
 def main():
-    manifest = [ln.split() for ln in open(os.path.join(HERE, "source-manifest.txt")) if ln.strip()]
+    manifest = [ln.split() for ln in Path(HERE, "source-manifest.txt").read_text().splitlines() if ln.strip()]
     meta = json.loads(fetch(API).decode())
     sha, cdate = meta["sha"], meta["commit"]["committer"]["date"]
+    raw = f"https://raw.githubusercontent.com/adobecom/milo/{sha}/"
     ok = fail = 0
     for base, path in manifest:
         try:
-            data = fetch(RAW + path)
+            data = fetch(raw + path)
             if len(data) < 150:
                 raise ValueError(f"suspiciously small ({len(data)}B)")
-            open(os.path.join(SKILL, "assets/source", base), "wb").write(data)
+            Path(SKILL, "assets/source", base).write_bytes(data)
             print(f"  ok  {base:32s} {len(data)}B"); ok += 1
         except Exception as e:
             print(f"  FAIL {base}: {e}"); fail += 1
@@ -43,7 +44,7 @@ def main():
         print(f"\n{fail} file(s) failed — snapshot NOT updated cleanly; fix and re-run.", file=sys.stderr)
         return 1
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    open(os.path.join(SKILL, "assets/source/SOURCE_VERSION"), "w").write(
+    Path(SKILL, "assets/source/SOURCE_VERSION").write_text(
 f"""milo source snapshot
 branch:      {BRANCH}
 commit:      {sha}

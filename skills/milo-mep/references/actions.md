@@ -27,6 +27,11 @@ Exact source names: `remove`, `replace`, `updateattribute`, `analyticifseen`,
 `replacepage`, `updateframework`, `updatemetadata`, `useblockcode`
 (case-insensitive).
 
+Non-fragment HTML payloads are sanitized by `createContent()` after placeholder
+substitution, before nodes are inserted or replaced. Do not rely on arbitrary
+markup surviving unchanged; verify the final content. `insertScript` is a
+separate explicit action, not an inline-HTML workaround.
+
 **Common `updateMetadata` targets.** In published adobe.com manifests,
 `updateMetadata` rows mostly set navigation metadata:
 

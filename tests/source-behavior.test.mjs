@@ -63,6 +63,8 @@ test("pinned runtime normalizes trusted origins but retains query and other hash
     "/example/fragment?mode=demo#details");
   assert.equal(normalize("https://main--dc--adobecom.aem.live/example/fragment?mode=demo#_dnt"),
     "/example/fragment?mode=demo");
+  assert.equal(normalize("https://main--dc--adobecom.aem.live/example/fragment?mode=demo#_dnn"),
+    "https://main--dc--adobecom.aem.live/example/fragment?mode=demo");
 });
 
 test("pinned runtime supports page-scoped placeholder keys and a last fallback", () => {

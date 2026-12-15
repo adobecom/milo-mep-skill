@@ -48,7 +48,7 @@ Recognize them when auditing a page:
 There is no `mepgeolocation` switch: Milo removed it, and `countryip`
 resolves on every MEP page (see `personalization-tags.md`).
 
-So a page whose pill shows personalization active with **no** inline `personalization`
+So a page whose panel shows personalization active with **no** inline `personalization`
 path is usually driven by `personalization-v2` + the spreadsheet/Target, not a bug.
 
 ## Target integration performance modes
@@ -123,16 +123,18 @@ not prove that Target has priority or which action ultimately wins.
 > spoofer, MMM integration, and the full URL-param cheat sheet), see
 > `mep-button.md`. The summary below is enough for routine QA.
 
-The MEP button is an on-page debug panel. It shows automatically on
-localhost/preview/stage when Target or Personalization is enabled; force it
-anywhere by appending **`?mep`** to the URL.
+The MEP button opens an on-page debug panel. Preview mode is enabled on
+localhost/preview/stage when Target or Personalization is enabled, or anywhere
+by appending **`?mep`** to the URL. The current button and drawer remain hidden
+until Milo's Sidekick-auth integration authenticates the user; `?mep` does not
+bypass that requirement.
 
 What it shows / does:
 - Manifest count; whether Target/Personalization are active.
 - Geo & locale details for the current view.
 - Ordered manifest list: filenames, associated Target activities, available
   experiences; the experience loaded on init is the **pre-selected dropdown
-  option** (shown as the bolded active variant).
+  option**.
 - **Highlight Changes** toggle — visually flags every element MEP altered.
 - **Experience selection** — force a specific experience per manifest from a
   dropdown.

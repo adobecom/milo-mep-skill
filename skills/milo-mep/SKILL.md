@@ -1,7 +1,7 @@
 ---
 name: milo-mep
 metadata:
-  version: "1.1.13"
+  version: "1.1.14"
 description: >-
   Understand, interpret, author, and QA MEP (Milo Experiments and Personalization)
   Excel/DA/JSON manifests for adobe.com pages built on Milo/EDS. Use for manifests,
@@ -17,7 +17,7 @@ description: >-
 
 # Milo Experiments and Personalization (MEP)
 
-**Skill release: 1.1.13.** This identifies the installed skill, not the Milo
+**Skill release: 1.1.14.** This identifies the installed skill, not the Milo
 runtime. The separate runtime source pin is in `assets/source/SOURCE_VERSION`.
 
 ## What MEP is
@@ -309,7 +309,7 @@ disagree, the source wins. Prefer a live local checkout
 (`~/git/milo/libs/features/personalization/`, else another `milo` checkout).
 Otherwise use the bundled snapshot in `assets/source/`, pinned to the `main`
 commit in `assets/source/SOURCE_VERSION`. It covers every cited file
-(`personalization.js`, `preview.js`, `utils.js`, `merch.js`, `fragment.js`,
+(`personalization.js`, `mep-overlay.js`, `utils.js`, `merch.js`, `fragment.js`,
 `lingo.js`, `martech/attributes.js`, and more; map in
 `scripts/source-manifest.txt`). For edge cases, read
 `references/source-notes.md` or grep the source.

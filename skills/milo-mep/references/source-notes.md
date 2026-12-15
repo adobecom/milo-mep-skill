@@ -7,13 +7,42 @@ https://github.com/adobecom/milo/tree/main/libs/features/personalization
 than the snapshot. It's commonly at
 `~/git/milo/libs/features/personalization/`; otherwise look for any
 local `milo` checkout, and only then fall back to the bundled snapshot in
-`assets/source/` (`personalization.js`, `promo-utils.js`, `preview.js`, …). The
+`assets/source/` (`personalization.js`, `promo-utils.js`, `mep-overlay.js`, …). The
 snapshot exists so the skill works with no checkout, but it can drift from
 `main` over time — when it matters, read the live repo.
 
 When the public docs and the source disagree, **the source wins** — it's what
 actually runs. The bundled snapshot is pinned in `assets/source/SOURCE_VERSION`;
 grep its files (or the live checkout) to confirm edge cases.
+
+## Source refresh — 2026-12-15
+
+Reviewed the tracked-file changes from `3960bb8452de` to `4f41d5b8099e`:
+
+- Removed legacy `preview.js`, `preview.css`, and
+  `preview-mas-subcollection.js`; `mepnext=off` no longer switches panels.
+  The current drawer and FAB stay hidden until authentication succeeds.
+  MMM reporting remains in `mep-next.js`. Current drawer/highlight sources and
+  styles replace the deleted snapshot files; see `mep-button.md`.
+- `createContent()` sanitizes non-fragment HTML after placeholder substitution
+  before replacing/inserting nodes. Fragment-link text is assigned as text;
+  free-trial emphasis conversion now preserves nodes instead of rewriting HTML.
+- `normalizePath()` recognizes `#_dnn`: it strips that marker and returns
+  before normal origin/path/localization processing. This is not `#_dnt`,
+  which only opts out of localization.
+- `fragment.js` warns when an inline fragment contains multiple content
+  sections (still renders only the first), excludes modal content from the
+  top-level fragment map, and inherits C2 viewport content before nested
+  decoration. `utils.js` adds C2/Forge routing and mobile-to-tablet-to-desktop
+  empty-cell inheritance, preserving MEP row/cell replacement markers.
+- `merch.js` updates polyfill loading, modal history/scroll handling,
+  inline CTA labels/preview links, checkout keys, and locale aliases; its MEP
+  override contract is unchanged. `martech.js` changes timeout analytics and
+  diagnostic labels, not manifest enablement or priority.
+
+Existing audience, placeholder, consent, ordering, selector, and fragment-swap
+regressions remain applicable. These isolated checks are not a live-browser or
+fresh-conversation behavioral certification.
 
 ## Audience column headers — exact matching logic
 

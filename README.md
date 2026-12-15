@@ -112,9 +112,9 @@ The skill is grounded in the **Milo source**
 ([`adobecom/milo`](https://github.com/adobecom/milo),
 `libs/features/personalization/`). It prefers a **live local checkout** if one
 exists (freshest), otherwise a **pinned snapshot** bundled under
-[`skills/milo-mep/assets/source/`](skills/milo-mep/assets/source/) — 20 files
-(`personalization.js`, `utils.js`, `merch.js`, the legacy `preview.js` and
-current MEP Next sources, `fragment.js`, `lingo.js`, …), pinned to a specific
+[`skills/milo-mep/assets/source/`](skills/milo-mep/assets/source/) — 21 files
+(`personalization.js`, `utils.js`, `merch.js`, current MEP Next drawer/highlight
+sources and styles, `fragment.js`, `lingo.js`, …), pinned to a specific
 `main` commit recorded in `SOURCE_VERSION`.
 This keeps the skill working offline and its facts reproducible. **When the docs
 and the source disagree, the source wins.**
@@ -125,8 +125,14 @@ Milo changes fast. Freshness is a deliberate **maintainer-side** step — there 
 no live fetch per invocation, and updating the snapshot only refreshes *this*
 copy (other installs need a re-publish). The **Milo source drift** workflow
 (`.github/workflows/source-drift.yml`) runs the check weekly and on demand. It
-fails when a cited symbol or any `libs/features/personalization/` file
-changed; drift elsewhere is reported in the job summary without failing.
+fails when a cited symbol or any `libs/features/personalization/` or
+`libs/features/mep/` file
+changed, or any tracked file was deleted upstream; incidental changes elsewhere
+are reported in the job summary without failing. Deleted files are reported as
+review-required drift (exit 1), not fetch errors (exit 2), and the check continues
+through the remaining files at the resolved upstream commit. Review affected
+references and update `source-manifest.txt` before refreshing a snapshot whose
+tracked files were removed. The bundled snapshot is not changed by the check.
 Before re-publishing, or whenever Milo may have changed:
 
 ```bash
